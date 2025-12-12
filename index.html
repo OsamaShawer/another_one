@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Time Series Analysis - Homework Solutions</title>
+
+    <!-- KaTeX for math rendering -->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css"
+    />
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"
+    ></script>
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+    ></script>
+
+    <!-- Chart.js for plotting -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+    <!-- html2pdf.js for PDF generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        line-height: 1.6;
+        color: #333;
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        padding: 20px;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        background: white;
+        padding: 40px;
+        border-radius: 10px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      }
+
+      header {
+        text-align: center;
+        margin-bottom: 40px;
+        padding-bottom: 20px;
+        border-bottom: 3px solid #4a90e2;
+      }
+
+      h1 {
+        color: #2c3e50;
+        font-size: 2.5em;
+        margin-bottom: 10px;
+      }
+
+      .subtitle {
+        color: #7f8c8d;
+        font-size: 1.1em;
+      }
+
+      .pdf-button {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: #e74c3c;
+        color: white;
+        border: none;
+        padding: 15px 30px;
+        font-size: 16px;
+        border-radius: 5px;
+        cursor: pointer;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        transition: background 0.3s;
+        z-index: 1000;
+      }
+
+      .pdf-button:hover {
+        background: #c0392b;
+      }
+
+      .question {
+        margin-bottom: 50px;
+        padding: 25px;
+        background: #f8f9fa;
+        border-left: 5px solid #4a90e2;
+        border-radius: 5px;
+      }
+
+      .question-number {
+        font-size: 1.8em;
+        color: #4a90e2;
+        margin-bottom: 15px;
+        font-weight: bold;
+      }
+
+      .question-title {
+        font-size: 1.3em;
+        color: #2c3e50;
+        margin-bottom: 20px;
+        font-weight: 600;
+      }
+
+      .question-text {
+        margin-bottom: 20px;
+        color: #555;
+      }
+
+      .answer-section {
+        background: white;
+        padding: 20px;
+        border-radius: 5px;
+        margin-top: 20px;
+        border: 1px solid #e0e0e0;
+      }
+
+      .answer-title {
+        font-size: 1.2em;
+        color: #27ae60;
+        margin-bottom: 15px;
+        font-weight: 600;
+      }
+
+      .formula {
+        background: #f0f0f0;
+        padding: 15px;
+        border-radius: 5px;
+        margin: 15px 0;
+        overflow-x: auto;
+      }
+
+      .r-code {
+        background: #2d2d2d;
+        color: #f8f8f2;
+        padding: 15px;
+        border-radius: 5px;
+        margin: 15px 0;
+        font-family: "Courier New", monospace;
+        overflow-x: auto;
+        font-size: 0.9em;
+      }
+
+      .chart-container {
+        margin: 20px 0;
+        padding: 20px;
+        background: white;
+        border-radius: 5px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+      }
+
+      .chart-wrapper {
+        position: relative;
+        height: 400px;
+        margin: 20px 0;
+      }
+
+      .interpretation {
+        background: #e8f5e9;
+        padding: 15px;
+        border-left: 4px solid #4caf50;
+        margin: 15px 0;
+        border-radius: 3px;
+      }
+
+      .key-feature {
+        background: #fff3e0;
+        padding: 15px;
+        border-left: 4px solid #ff9800;
+        margin: 15px 0;
+        border-radius: 3px;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 20px 0;
+        background: white;
+      }
+
+      th,
+      td {
+        border: 1px solid #ddd;
+        padding: 12px;
+        text-align: center;
+      }
+
+      th {
+        background: #4a90e2;
+        color: white;
+        font-weight: 600;
+      }
+
+      tr:nth-child(even) {
+        background: #f9f9f9;
+      }
+
+      @media print {
+        .pdf-button {
+          display: none;
+        }
+      }
+
+      @media (max-width: 768px) {
+        .container {
+          padding: 20px;
+        }
+
+        h1 {
+          font-size: 1.8em;
+        }
+
+        .pdf-button {
+          position: relative;
+          top: 0;
+          right: 0;
+          width: 100%;
+          margin-bottom: 20px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <button class="pdf-button" onclick="generatePDF()">
+      📄 Download Answers as PDF
+    </button>
+
+    <div class="container" id="content">
+      <header>
+        <h1>Time Series Analysis</h1>
+        <p class="subtitle">
+          Homework Solutions with Detailed Answers and R Code
+        </p>
+      </header>
+
+      <!-- General Setup -->
+      <div class="question">
+        <div class="question-number">
+          General Setup and R Code (Example 1/Remark 1)
+        </div>
+        <div class="question-text">
+          <p>
+            The homework refers to the sample autocorrelation function
+            ($\hat{\rho}(h)$) and the sample partial autocorrelation function
+            ($\hat{\alpha}(k)$).
+          </p>
+          <p>The provided R code snippet for reference is:</p>
+        </div>
+        <div class="r-code">
+          # Observations t = 1:10 x_t = c(4, 4, 4, 4, 4, 5, 6, 7, 8) # Plots
+          plot(t,x_t) plot(t,x_t,'o') # Autocorrelation acf_x = acf(x_t) acf_x #
+          Partial autocorrelation pacf_x = pacf(x_t) pacf_x
+        </div>
+      </div>
+
+      <!-- Question 1 -->
+      <div class="question">
+        <div class="question-number">
+          1️⃣ Question 1: Time Series Analysis of Data Set
+        </div>
+        <div class="question-text">
+          <p>Given the data set:</p>
+          <table>
+            <tr>
+              <th>$t$</th>
+              <th>1920</th>
+              <th>1921</th>
+              <th>1922</th>
+              <th>1923</th>
+              <th>1924</th>
+              <th>1925</th>
+              <th>1926</th>
+              <th>1927</th>
+              <th>1928</th>
+              <th>1929</th>
+            </tr>
+            <tr>
+              <th>$X_t$</th>
+              <td>40.00</td>
+              <td>40.05</td>
+              <td>40.40</td>
+              <td>41.35</td>
+              <td>43.20</td>
+              <td>46.25</td>
+              <td>50.80</td>
+              <td>57.15</td>
+              <td>65.60</td>
+              <td>76.45</td>
+            </tr>
+          </table>
+          <p>
+            The data follows the classical decomposition model: $X_t = m_t +
+            Y_t$.
+          </p>
+        </div>
+
+        <div class="answer-section">
+          <div class="answer-title">(1) Plot the above observations.</div>
+          <p><strong>R Code for Plotting $X_t$:</strong></p>
+          <div class="r-code">
+            # Data for Question 1 t_q1 = 1920:1929 x_t_q1 = c(40.00, 40.05,
+            40.40, 41.35, 43.20, 46.25, 50.80, 57.15, 65.60, 76.45) # Convert to
+            Time Series object for better plotting ts_x_t_q1 = ts(x_t_q1,
+            start=1920) # Plot 1: Simple Scatter Plot plot(t_q1, x_t_q1,
+            type='o', pch=16, col='blue', main='Time Series Plot of X_t
+            (1920-1929)', xlab='Year (t)', ylab='Observation (X_t)') # Plot 2:
+            Time Series Plot plot(ts_x_t_q1, type='l', col='darkred', lwd=2,
+            main='Time Series Plot (ts object)', xlab='Year', ylab='Observation
+            (X_t)')
+          </div>
+          <div class="chart-container">
+            <h3>Time Series Plot of X_t (1920-1929)</h3>
+            <div class="chart-wrapper">
+              <canvas id="tsPlot"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="answer-section">
+          <div class="answer-title">
+            (2) Find the sample autocorrelation function of $X_t$.
+          </div>
+          <p><strong>R Code for Sample ACF ($\hat{\rho}(h)$):</strong></p>
+          <div class="r-code">
+            # Calculate and plot ACF acf_q1 = acf(x_t_q1, main='Sample
+            Autocorrelation Function (ACF) of X_t') acf_q1 # The output (values)
+            will be stored in the 'acf_q1' variable
+          </div>
+          <div class="chart-container">
+            <h3>Sample Autocorrelation Function (ACF) of X_t</h3>
+            <div class="chart-wrapper">
+              <canvas id="acfPlot"></canvas>
+            </div>
+          </div>
+          <div class="interpretation">
+            <strong>Interpretation of ACF:</strong> The plot will show a slow
+            decay, characteristic of a non-stationary series, likely due to a
+            strong trend component ($m_t$).
+          </div>
+        </div>
+
+        <div class="answer-section">
+          <div class="answer-title">
+            (3) Find the sample partial autocorrelation function of $X_t$.
+          </div>
+          <p><strong>R Code for Sample PACF ($\hat{\alpha}(k)$):</strong></p>
+          <div class="r-code">
+            # Calculate and plot PACF pacf_q1 = pacf(x_t_q1, main='Sample
+            Partial Autocorrelation Function (PACF) of X_t') pacf_q1 # The
+            output (values) will be stored in the 'pacf_q1' variable
+          </div>
+          <div class="chart-container">
+            <h3>Sample Partial Autocorrelation Function (PACF) of X_t</h3>
+            <div class="chart-wrapper">
+              <canvas id="pacfPlot"></canvas>
+            </div>
+          </div>
+          <div class="interpretation">
+            <strong>Interpretation of PACF:</strong> The plot will likely show a
+            significant spike at lag 1, and then quickly drop to near zero,
+            which is also consistent with a non-stationary series driven by a
+            strong trend.
+          </div>
+        </div>
+      </div>
+
+      <!-- Question 2 -->
+      <div class="question">
+        <div class="question-number">2️⃣ Question 2: AR(1) Process</div>
+        <div class="question-text">
+          <p>
+            Let $\{X_t\}$ be the time series given by: $X_t = \phi X_{t-1} +
+            Z_t, t \in \mathbb{Z}$, where $\phi$ is a real-valued constant, such
+            that $|\phi| < 1$, and $\{Z_t\}$ is $WN(0, \sigma_Z^2)$. This is an
+            Autoregressive Process of Order 1, AR(1).
+          </p>
+        </div>
+
+        <div class="answer-section">
+          <div class="answer-title">
+            (1) State the autocovariance function of $\{X_t\}$.
+          </div>
+          <p>
+            For a stationary $\text{AR}(1)$ process with $|\phi| < 1$, the
+            autocovariance function ($\gamma(h)$) is:
+          </p>
+          <div class="formula">
+            $$\gamma(h) = \text{Cov}(X_t, X_{t-h}) = \frac{\sigma_Z^2}{1-\phi^2}
+            \phi^{|h|}, \quad h \in \mathbb{Z}$$
+          </div>
+        </div>
+
+        <div class="answer-section">
+          <div class="answer-title">
+            (2) State the autocorrelation function of $\{X_t\}$.
+          </div>
+          <p>
+            The autocorrelation function ($\rho(h)$) is $\rho(h) =
+            \frac{\gamma(h)}{\gamma(0)}$. Since $\gamma(0) =
+            \frac{\sigma_Z^2}{1-\phi^2}$, we have:
+          </p>
+          <div class="formula">
+            $$\rho(h) = \phi^{|h|}, \quad h \in \mathbb{Z}$$
+          </div>
+          <div class="key-feature">
+            <strong>Key Feature:</strong> The ACF decays exponentially (if $\phi
+            > 0$) or in an alternating pattern (if $\phi < 0$).
+          </div>
+        </div>
+
+        <div class="answer-section">
+          <div class="answer-title">
+            (3) State the partial autocorrelation function of $\{X_t\}$.
+          </div>
+          <p>The partial autocorrelation function ($\alpha(k)$) is:</p>
+          <div class="formula">
+            $$\alpha(k) = \begin{cases} \phi & \text{if } k=1 \\ 0 & \text{if }
+            k>1 \end{cases}$$
+          </div>
+          <div class="key-feature">
+            <strong>Key Feature:</strong> The PACF cuts off sharply after lag 1.
+          </div>
+        </div>
+      </div>
+
+      <!-- Question 3 -->
+      <div class="question">
+        <div class="question-number">3️⃣ Question 3: MA(1) Process</div>
+        <div class="question-text">
+          <p>
+            Let $\{X_t, t \in \mathbb{Z}\}$ be a sequence of random variables
+            $X_t$ defined as: $X_t = Z_t + \theta Z_{t-1}$, where $\theta$ is a
+            real-valued constant and $\{Z_t\} \sim WN(0, \sigma_Z^2)$. This is a
+            Moving Average Process of Order 1, MA(1).
+          </p>
+        </div>
+
+        <div class="answer-section">
+          <div class="answer-title">
+            (1) State the autocovariance function of $\{X_t\}$.
+          </div>
+          <p>The autocovariance function ($\gamma(h)$) is:</p>
+          <div class="formula">
+            $$\gamma(h) = \begin{cases} (1+\theta^2)\sigma_Z^2 & \text{if } h=0
+            \\ \theta\sigma_Z^2 & \text{if } |h|=1 \\ 0 & \text{if } |h| \ge 2
+            \end{cases}$$
+          </div>
+        </div>
+
+        <div class="answer-section">
+          <div class="answer-title">
+            (2) State the autocorrelation function of $\{X_t\}$.
+          </div>
+          <p>
+            The autocorrelation function ($\rho(h)$) is $\rho(h) =
+            \frac{\gamma(h)}{\gamma(0)}$:
+          </p>
+          <div class="formula">
+            $$\rho(h) = \begin{cases} 1 & \text{if } h=0 \\
+            \frac{\theta}{1+\theta^2} & \text{if } |h|=1 \\ 0 & \text{if } |h|
+            \ge 2 \end{cases}$$
+          </div>
+          <div class="key-feature">
+            <strong>Key Feature:</strong> The ACF cuts off sharply after lag 1.
+          </div>
+        </div>
+
+        <div class="answer-section">
+          <div class="answer-title">
+            (3) State the partial autocorrelation function of $\{X_t\}$.
+          </div>
+          <p>
+            The partial autocorrelation function ($\alpha(k)$) is complex to
+            derive but can be shown to follow a geometric decay:
+          </p>
+          <div class="formula">
+            $$\alpha(k) = \frac{-(-\theta)^k}{1-(-\theta)^{k+1}}, \quad k \ge
+            1$$
+          </div>
+          <div class="key-feature">
+            <strong>Key Feature:</strong> The PACF decays exponentially (if
+            $\theta > 0$) or alternates and decays (if $\theta < 0$). It does
+            not cut off.
+          </div>
+        </div>
+      </div>
+
+      <!-- Question 4 -->
+      <div class="question">
+        <div class="question-number">
+          4️⃣ Question 4: Best Linear Predictor (BLP) - General Stationary
+          Process
+        </div>
+        <div class="question-text">
+          <p>
+            Let $\{X_t, t \in \mathbb{Z}\}$ be a stationary time series with
+            mean $\mu$. The Best Linear Predictor (BLP) of $X_{n+h}$ given the
+            observations $X_1, X_2, \ldots, X_n$ is $\hat{X}_{n+h}$.
+          </p>
+        </div>
+
+        <div class="answer-section">
+          <div class="answer-title">
+            (1) State the best linear predictor of $X_{n+1}$ given $X_1,
+            X_{n-1}, \ldots, X_2, X_1$.
+          </div>
+          <p>
+            The problem statement seems to have a typo in the given
+            observations. Assuming the observations are $X_1, X_2, \ldots, X_n$
+            (as implied by the following formula), the BLP of $X_{n+1}$ is:
+          </p>
+          <div class="formula">
+            $$\hat{X}_{n+1} = \text{BLP}(X_{n+1} | X_n, \ldots, X_1) =
+            P_{\text{sp}\{1, X_n, \ldots, X_1\}} X_{n+1}$$
+          </div>
+          <p>The formula for the one-step ahead predictor ($\mu$ adjusted):</p>
+          <div class="formula">
+            $$\hat{X}_{n+1} - \mu = \phi_{n1}(X_n - \mu) + \phi_{n2}(X_{n-1} -
+            \mu) + \cdots + \phi_{nn}(X_1 - \mu)$$
+          </div>
+          <p>Or, in terms of the coefficients given in the question:</p>
+          <div class="formula">
+            $$\hat{X}_{n+1} = a_0 + a_1 X_n + a_2 X_{n-1} + \cdots + a_n X_1$$
+          </div>
+          <p>
+            Where the coefficients $a_1, \ldots, a_n$ satisfy the
+            Yule-Walker-like equations (in terms of $\gamma(h)$), and $a_0$ is
+            chosen such that $E[\hat{X}_{n+1}] = E[X_{n+1}]$. This implies $a_0
+            = \mu(1 - \sum_{i=1}^n a_i)$.
+          </p>
+        </div>
+
+        <div class="answer-section">
+          <div class="answer-title">
+            (2) State the best linear predictor of $X_{n+h}$ given $X_n,
+            X_{n-1}, \ldots, X_1$, where $h \ge 1$.
+          </div>
+          <p>For $h \ge 1$, the BLP of $X_{n+h}$ is the projection:</p>
+          <div class="formula">
+            $$\hat{X}_{n+h} = P_{\text{sp}\{1, X_n, X_{n-1}, \ldots, X_1\}}
+            X_{n+h}$$
+          </div>
+          <p>The formula for the $h$-step ahead predictor:</p>
+          <div class="formula">
+            $$\hat{X}_{n+h} = a_0 + a_1 X_n + a_2 X_{n-1} + \cdots + a_n X_1$$
+          </div>
+          <p>
+            Note that for $h>1$, the coefficients $a_i$ for the $h$-step
+            predictor will be different from the coefficients for the one-step
+            predictor ($\hat{X}_{n+1}$).
+          </p>
+        </div>
+      </div>
+
+      <!-- Question 5 -->
+      <div class="question">
+        <div class="question-number">
+          5️⃣ Question 5: BLP for Zero-Mean Stationary AR(1)
+        </div>
+        <div class="question-text">
+          <p>
+            Let $\{X_t\}$ be the zero-mean stationary $\text{AR}(1)$ process:
+            $X_t = \phi X_{t-1} + Z_t$, with $E[X_t]=0$.
+          </p>
+        </div>
+
+        <div class="answer-section">
+          <div class="answer-title">
+            (1) Find the best linear predictor of $X_3$ given $1, X_2, X_1$.
+          </div>
+          <p>That is, find:</p>
+          <div class="formula">
+            $$\hat{X}_3 = P_{\text{sp}\{1, X_2, X_1\}} X_3 = a_0 + a_1 X_2 + a_2
+            X_1$$
+          </div>
+          <p><strong>Hint:</strong> Use part (1) of question 4.</p>
+          <p>
+            For an $\text{AR}(1)$ process, the one-step ahead predictor
+            $\hat{X}_{n+1}$ only depends on $X_n$:
+          </p>
+          <div class="formula">$$\hat{X}_{n+1} = \phi X_n$$</div>
+          <p>So, for $n=2$:</p>
+          <div class="formula">$$\hat{X}_3 = \phi X_2$$</div>
+          <p>
+            Comparing with the general formula $\hat{X}_3 = a_0 + a_1 X_2 + a_2
+            X_1$:
+          </p>
+          <ul>
+            <li>$a_0 = 0$ (since the mean is zero, $\mu=0$)</li>
+            <li>$a_1 = \phi$</li>
+            <li>$a_2 = 0$</li>
+          </ul>
+          <p>Thus, $\hat{X}_3 = \phi X_2$.</p>
+        </div>
+
+        <div class="answer-section">
+          <div class="answer-title">
+            (2) Find the best linear predictor of $X_4$ given $1, X_2, X_1$.
+          </div>
+          <p>That is, find:</p>
+          <div class="formula">
+            $$\hat{X}_4 = P_{\text{sp}\{1, X_2, X_1\}} X_4 = a_0 + a_1 X_2 + a_2
+            X_1$$
+          </div>
+          <p>
+            <strong>Hint:</strong> Use part (2) of question 4. The predictor is
+            for $h=2$.
+          </p>
+          <p>
+            For the $\text{AR}(1)$ process, the $h$-step ahead predictor
+            $\hat{X}_{n+h}$ can be found recursively: $\hat{X}_{n+h} = \phi
+            \hat{X}_{n+h-1}$.
+          </p>
+          <p>For $n=2$ and $h=2$, we want $\hat{X}_4$:</p>
+          <div class="formula">$$\hat{X}_4 = \phi \hat{X}_3$$</div>
+          <p>Since $\hat{X}_3 = \phi X_2$, substituting gives:</p>
+          <div class="formula">
+            $$\hat{X}_4 = \phi (\phi X_2) = \phi^2 X_2$$
+          </div>
+          <p>
+            Comparing with the general formula $\hat{X}_4 = a_0 + a_1 X_2 + a_2
+            X_1$:
+          </p>
+          <ul>
+            <li>$a_0 = 0$</li>
+            <li>$a_1 = \phi^2$</li>
+            <li>$a_2 = 0$</li>
+          </ul>
+          <p>Thus, $\hat{X}_4 = \phi^2 X_2$.</p>
+        </div>
+      </div>
+
+      <!-- Question 6 -->
+      <div class="question">
+        <div class="question-number">6️⃣ Question 6: BLP for MA(1)</div>
+        <div class="question-text">
+          <p>
+            Let $\{X_t\}$ be the $\text{MA}(1)$ process: $X_t = Z_t + \theta
+            Z_{t-1}$, with $E[X_t]=0$.
+          </p>
+        </div>
+
+        <div class="answer-section">
+          <div class="answer-title">
+            (1) Find the best linear predictor of $X_3$ given $1, X_2, X_1$.
+          </div>
+          <p>That is, find:</p>
+          <div class="formula">
+            $$\hat{X}_3 = P_{\text{sp}\{1, X_2, X_1\}} X_3 = a_0 + a_1 X_2 + a_2
+            X_1$$
+          </div>
+          <p><strong>Hint:</strong> Use part (1) of question 4.</p>
+          <p>
+            For a zero-mean $\text{MA}(1)$ process, $X_t = Z_t + \theta
+            Z_{t-1}$.
+          </p>
+          <p>Using the BLP equations for $\text{MA}(1)$:</p>
+          <div class="formula">$$\hat{X}_3 = a_1 X_2 + a_2 X_1$$</div>
+          <p>Where $a_1$ and $a_2$ are derived from the system:</p>
+          <div class="formula">
+            $$\begin{pmatrix} \gamma(0) & \gamma(1) \\ \gamma(1) & \gamma(0)
+            \end{pmatrix} \begin{pmatrix} a_1 \\ a_2 \end{pmatrix} =
+            \begin{pmatrix} \gamma(1) \\ \gamma(2) \end{pmatrix}$$
+          </div>
+          <p>
+            We have: $\gamma(0) = (1+\theta^2)\sigma_Z^2$, $\gamma(1) =
+            \theta\sigma_Z^2$, $\gamma(2) = 0$.
+          </p>
+          <p>Solving the system, we obtain:</p>
+          <div class="formula">
+            $$a_1 = \frac{\theta(1+\theta^2)}{1+\theta^2+\theta^4}, \quad a_2 =
+            \frac{-\theta^2}{1+\theta^2+\theta^4}$$
+          </div>
+          <p>The predictor is:</p>
+          <div class="formula">
+            $$\hat{X}_3 = \frac{\theta(1+\theta^2)}{1+\theta^2+\theta^4} X_2 -
+            \frac{\theta^2}{1+\theta^2+\theta^4} X_1$$
+          </div>
+          <p>$a_0=0$ since $E[X_t]=0$.</p>
+        </div>
+
+        <div class="answer-section">
+          <div class="answer-title">
+            (2) Find the best linear predictor of $X_4$ given $1, X_2, X_1$.
+          </div>
+          <p>That is, find:</p>
+          <div class="formula">
+            $$\hat{X}_4 = P_{\text{sp}\{1, X_2, X_1\}} X_4 = a_0 + a_1 X_2 + a_2
+            X_1$$
+          </div>
+          <p>
+            <strong>Hint:</strong> Use part (2) of question 4. The predictor is
+            for $h=2$.
+          </p>
+          <p>
+            For the $\text{MA}(1)$ process, the $h$-step ahead predictor for $h
+            > q=1$ is simply the mean.
+          </p>
+          <p>Since $E[X_t] = 0$ for this process, for $h=2$:</p>
+          <div class="formula">$$\hat{X}_4 = 0$$</div>
+          <p>
+            Comparing with the general formula $\hat{X}_4 = a_0 + a_1 X_2 + a_2
+            X_1$:
+          </p>
+          <ul>
+            <li>$a_0 = 0$</li>
+            <li>$a_1 = 0$</li>
+            <li>$a_2 = 0$</li>
+          </ul>
+          <p>Thus, $\hat{X}_4 = 0$.</p>
+          <p>
+            This is because $X_4 = Z_4 + \theta Z_3$, and both $Z_4$ and $Z_3$
+            are independent of the past observations $\{X_1, X_2\}$ for an
+            $\text{MA}(1)$ process.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Data for Question 1
+      const t_q1 = [1920, 1921, 1922, 1923, 1924, 1925, 1926, 1927, 1928, 1929];
+      const x_t_q1 = [
+        40.0, 40.05, 40.4, 41.35, 43.2, 46.25, 50.8, 57.15, 65.6, 76.45,
+      ];
+
+      // Calculate ACF values (simplified approximation)
+      function calculateACF(data) {
+        const n = data.length;
+        const mean = data.reduce((a, b) => a + b, 0) / n;
+        const acf = [1.0]; // lag 0 is always 1
+
+        for (let h = 1; h < n; h++) {
+          let numerator = 0;
+          let denominator = 0;
+
+          for (let t = 0; t < n - h; t++) {
+            numerator += (data[t] - mean) * (data[t + h] - mean);
+          }
+
+          for (let t = 0; t < n; t++) {
+            denominator += Math.pow(data[t] - mean, 2);
+          }
+
+          acf.push(numerator / denominator);
+        }
+
+        return acf;
+      }
+
+      // Calculate PACF values (simplified approximation using Durbin-Levinson)
+      function calculatePACF(data) {
+        const n = data.length;
+        const acf = calculateACF(data);
+        const pacf = [1.0]; // lag 0 is always 1
+
+        if (acf.length > 1) {
+          pacf.push(acf[1]); // lag 1 PACF equals ACF
+        }
+
+        // Simplified: for small samples, use approximation
+        for (let k = 2; k < Math.min(acf.length, 10); k++) {
+          // Approximate PACF using partial correlation formula
+          let pacf_k = acf[k];
+          for (let j = 1; j < k; j++) {
+            pacf_k -= pacf[j] * acf[k - j];
+          }
+          pacf.push(pacf_k);
+        }
+
+        return pacf;
+      }
+
+      // Chart configuration
+      const chartOptions = {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            display: true,
+            position: "top",
+          },
+        },
+        scales: {
+          y: {
+            beginAtZero: false,
+          },
+        },
+      };
+
+      // Time Series Plot
+      const tsCtx = document.getElementById("tsPlot").getContext("2d");
+      new Chart(tsCtx, {
+        type: "line",
+        data: {
+          labels: t_q1,
+          datasets: [
+            {
+              label: "X_t",
+              data: x_t_q1,
+              borderColor: "rgb(75, 192, 192)",
+              backgroundColor: "rgba(75, 192, 192, 0.2)",
+              pointRadius: 5,
+              pointBackgroundColor: "rgb(75, 192, 192)",
+              tension: 0.1,
+            },
+          ],
+        },
+        options: {
+          ...chartOptions,
+          plugins: {
+            ...chartOptions.plugins,
+            title: {
+              display: true,
+              text: "Time Series Plot of X_t (1920-1929)",
+            },
+          },
+          scales: {
+            x: {
+              title: {
+                display: true,
+                text: "Year (t)",
+              },
+            },
+            y: {
+              title: {
+                display: true,
+                text: "Observation (X_t)",
+              },
+            },
+          },
+        },
+      });
+
+      // ACF Plot
+      const acfValues = calculateACF(x_t_q1);
+      const acfLags = Array.from({ length: acfValues.length }, (_, i) => i);
+      const acfCtx = document.getElementById("acfPlot").getContext("2d");
+      new Chart(acfCtx, {
+        type: "bar",
+        data: {
+          labels: acfLags,
+          datasets: [
+            {
+              label: "ACF",
+              data: acfValues,
+              backgroundColor: "rgba(54, 162, 235, 0.6)",
+              borderColor: "rgba(54, 162, 235, 1)",
+              borderWidth: 1,
+            },
+          ],
+        },
+        options: {
+          ...chartOptions,
+          plugins: {
+            ...chartOptions.plugins,
+            title: {
+              display: true,
+              text: "Sample Autocorrelation Function (ACF) of X_t",
+            },
+          },
+          scales: {
+            x: {
+              title: {
+                display: true,
+                text: "Lag (h)",
+              },
+            },
+            y: {
+              title: {
+                display: true,
+                text: "ACF",
+              },
+              min: -1,
+              max: 1,
+            },
+          },
+        },
+      });
+
+      // PACF Plot
+      const pacfValues = calculatePACF(x_t_q1);
+      const pacfLags = Array.from({ length: pacfValues.length }, (_, i) => i);
+      const pacfCtx = document.getElementById("pacfPlot").getContext("2d");
+      new Chart(pacfCtx, {
+        type: "bar",
+        data: {
+          labels: pacfLags,
+          datasets: [
+            {
+              label: "PACF",
+              data: pacfValues,
+              backgroundColor: "rgba(255, 99, 132, 0.6)",
+              borderColor: "rgba(255, 99, 132, 1)",
+              borderWidth: 1,
+            },
+          ],
+        },
+        options: {
+          ...chartOptions,
+          plugins: {
+            ...chartOptions.plugins,
+            title: {
+              display: true,
+              text: "Sample Partial Autocorrelation Function (PACF) of X_t",
+            },
+          },
+          scales: {
+            x: {
+              title: {
+                display: true,
+                text: "Lag (k)",
+              },
+            },
+            y: {
+              title: {
+                display: true,
+                text: "PACF",
+              },
+              min: -1,
+              max: 1,
+            },
+          },
+        },
+      });
+
+      // Render KaTeX math
+      document.addEventListener("DOMContentLoaded", function () {
+        renderMathInElement(document.body, {
+          delimiters: [
+            { left: "$$", right: "$$", display: true },
+            { left: "$", right: "$", display: false },
+            { left: "\\[", right: "\\]", display: true },
+            { left: "\\(", right: "\\)", display: false },
+          ],
+          throwOnError: false,
+        });
+      });
+
+      // PDF Generation
+      function generatePDF() {
+        const element = document.getElementById("content");
+        const opt = {
+          margin: 1,
+          filename: "Time_Series_Analysis_Homework_Solutions.pdf",
+          image: { type: "jpeg", quality: 0.98 },
+          html2canvas: {
+            scale: 2,
+            useCORS: true,
+            logging: false,
+            letterRendering: true,
+          },
+          jsPDF: { unit: "in", format: "letter", orientation: "portrait" },
+        };
+
+        // Show loading message
+        const button = document.querySelector(".pdf-button");
+        const originalText = button.textContent;
+        button.textContent = "⏳ Generating PDF...";
+        button.disabled = true;
+
+        html2pdf()
+          .set(opt)
+          .from(element)
+          .save()
+          .then(() => {
+            button.textContent = originalText;
+            button.disabled = false;
+          })
+          .catch((error) => {
+            console.error("PDF generation error:", error);
+            button.textContent = originalText;
+            button.disabled = false;
+            alert("Error generating PDF. Please try again.");
+          });
+      }
+    </script>
+  </body>
+</html>
